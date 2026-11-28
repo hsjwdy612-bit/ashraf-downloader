@@ -213,6 +213,7 @@ const API_URL = "https://ashraf.prod.page/";
 const form = document.getElementById("form");
 const urlInput = document.getElementById("url");
 const modeInput = document.getElementById("mode");
+const qualityInput = document.getElementById("quality");
 const result = document.getElementById("result");
 const downloadBtn = document.getElementById("downloadBtn");
 
@@ -246,6 +247,7 @@ form.addEventListener("submit", async function(event) {
 
   const videoUrl = urlInput.value.trim();
   const mode = modeInput.value;
+  const quality = qualityInput.value;
 
   try {
     const parsedUrl = new URL(videoUrl);
@@ -264,15 +266,26 @@ form.addEventListener("submit", async function(event) {
   showMessage("يرجى الانتظار، يتم تجهيز الملف.");
 
   try {
+    const requestBody = {
+      url: videoUrl,
+      downloadMode: mode,
+      filenameStyle: "pretty"
+    };
+
+    if (mode === "audio") {
+      requestBody.audioFormat = "mp3";
+      requestBody.audioBitrate = "320";
+    } else {
+      requestBody.videoQuality = quality;
+    }
+
     const response = await fetch(API_URL, {
       method: "POST",
       headers: {
         "Accept": "application/json",
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        url: videoUrl
-      })
+      body: JSON.stringify(requestBody)
     });
 
     const data = await response.json();
@@ -292,8 +305,12 @@ form.addEventListener("submit", async function(event) {
         throw new Error("لم يصل رابط التنزيل.");
       }
 
-      showMessage("تم تجهيز الملف. اضغط على الرابط أدناه.");
-      addDownloadLink(data.url, "تحميل الملف الآن");
+      showMessage("تم تجهيز الملف بنجاح. اضغط للتنزيل.");
+
+      addDownloadLink(
+        data.url,
+        mode === "audio" ? "تحميل الصوت MP3" : "تحميل الفيديو الآن"
+      );
 
     } else if (data.status === "picker") {
 
@@ -317,15 +334,18 @@ form.addEventListener("submit", async function(event) {
     } else if (data.status === "local-processing") {
 
       showMessage(
-        "المحرك أعاد معالجة محلية لا يدعمها الموقع حالياً. جرّب رابطاً آخر.",
+        "المحرك أعاد نتيجة تحتاج إلى معالجة محلية، وهذه النسخة لا تدعمها حالياً.",
         "error"
       );
 
     } else {
+
       throw new Error("نتيجة غير معروفة من محرك التنزيل.");
+
     }
 
   } catch (error) {
+
     console.error(error);
 
     showMessage(
@@ -335,8 +355,10 @@ form.addEventListener("submit", async function(event) {
     );
 
   } finally {
+
     downloadBtn.disabled = false;
     downloadBtn.textContent = "تنزيل الآن";
+
   }
 });
 </script>
