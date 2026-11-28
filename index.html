@@ -20,16 +20,32 @@ header {
   text-align: center;
   border-bottom: 1px solid #e5eaf2;
 }
-.logo { font-size: 27px; font-weight: bold; color: #1769e0; }
-header p { color: #667085; margin: 9px 0 0; font-size: 14px; }
-main { width: 92%; max-width: 600px; margin: 35px auto; }
+.logo {
+  font-size: 27px;
+  font-weight: bold;
+  color: #1769e0;
+}
+header p {
+  color: #667085;
+  margin: 9px 0 0;
+  font-size: 14px;
+}
+main {
+  width: 92%;
+  max-width: 600px;
+  margin: 35px auto;
+}
 .card {
   background: white;
   border-radius: 18px;
   padding: 25px 18px;
   box-shadow: 0 5px 25px rgba(20,50,90,.07);
 }
-h1 { text-align: center; font-size: 23px; margin: 5px 0 12px; }
+h1 {
+  text-align: center;
+  font-size: 23px;
+  margin: 5px 0 12px;
+}
 .description {
   text-align: center;
   color: #697586;
@@ -47,7 +63,9 @@ input, select {
   margin-bottom: 13px;
   background: white;
 }
-input:focus, select:focus { border-color: #1769e0; }
+input:focus, select:focus {
+  border-color: #1769e0;
+}
 button {
   width: 100%;
   border: 0;
@@ -60,7 +78,11 @@ button {
   cursor: pointer;
 }
 button:disabled { opacity: .6; }
-#result { margin-top: 20px; line-height: 1.8; overflow-wrap: anywhere; }
+#result {
+  margin-top: 20px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
 .message {
   background: #f0f5ff;
   border-radius: 10px;
@@ -100,24 +122,37 @@ footer {
 }
 </style>
 </head>
+
 <body>
 <header>
   <div class="logo">ASHRAF DOWNLOADER</div>
   <p>موقع أشرف لتنزيل الفيديوهات والموسيقى</p>
 </header>
+
 <main>
 <div class="card">
+
 <h1>حمّل الفيديو أو الموسيقى</h1>
+
 <div class="description">
 ضع رابط الفيديو في الأسفل، واختر نوع التنزيل والدقة،
 ثم اضغط على زر التنزيل.
 </div>
+
 <form id="form">
-<input type="url" id="url" placeholder="ضع رابط الفيديو هنا..." required>
+
+<input
+  type="url"
+  id="url"
+  placeholder="ضع رابط الفيديو هنا..."
+  required
+>
+
 <select id="mode">
   <option value="auto">فيديو مع الصوت</option>
   <option value="audio">صوت فقط MP3</option>
 </select>
+
 <select id="quality">
   <option value="1080">1080p - Full HD</option>
   <option value="720">720p - HD</option>
@@ -125,9 +160,15 @@ footer {
   <option value="360">360p</option>
   <option value="max">أعلى دقة متاحة - Max</option>
 </select>
-<button type="submit" id="downloadBtn">تنزيل الآن</button>
+
+<button type="submit" id="downloadBtn">
+تنزيل الآن
+</button>
+
 </form>
+
 <div id="result"></div>
+
 <div class="platforms">
 المواقع المدعومة تعتمد على خدمة Cobalt، ومنها:
 <br>
@@ -135,12 +176,15 @@ YouTube - TikTok - Instagram - Facebook
 <br>
 X - Reddit - Pinterest - وغيرها
 </div>
+
 </div>
 </main>
+
 <footer>
 جميع الحقوق محفوظة © <span id="year"></span>
 ASHRAF DOWNLOADER
 </footer>
+
 <script>
 const API_URL = "https://ashraf.prod.page/";
 
@@ -156,20 +200,51 @@ document.getElementById("year").textContent =
 
 function showMessage(message, type = "message") {
   result.replaceChildren();
+
   const box = document.createElement("div");
   box.className = type;
   box.textContent = message;
+
   result.appendChild(box);
 }
 
 function addDownloadLink(url, text) {
+  result.replaceChildren();
+
   const link = document.createElement("a");
   link.className = "download-link";
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   link.textContent = text;
+
   result.appendChild(link);
+}
+
+function getSingleDownload(data, mode) {
+  if (mode === "audio" && data.audio) {
+    return data.audio;
+  }
+
+  if (Array.isArray(data.picker) && data.picker.length > 0) {
+    const items = data.picker.filter(item => item && item.url);
+
+    if (items.length > 0) {
+      if (mode === "audio") {
+        const audioItem = items.find(item => item.type === "audio");
+        if (audioItem) return audioItem.url;
+      }
+
+      const videoItem = items.find(item => item.type === "video");
+      return videoItem ? videoItem.url : items[0].url;
+    }
+  }
+
+  if (data.audio) {
+    return data.audio;
+  }
+
+  return null;
 }
 
 form.addEventListener("submit", async function(event) {
@@ -181,16 +256,21 @@ form.addEventListener("submit", async function(event) {
 
   try {
     const parsedUrl = new URL(videoUrl);
+
     if (!["http:", "https:"].includes(parsedUrl.protocol)) {
       throw new Error();
     }
   } catch {
-    showMessage("الرابط غير صحيح. تأكد من نسخه بشكل كامل.", "error");
+    showMessage(
+      "الرابط غير صحيح. تأكد من نسخه بشكل كامل.",
+      "error"
+    );
     return;
   }
 
   downloadBtn.disabled = true;
   downloadBtn.textContent = "جارٍ تجهيز التنزيل...";
+
   showMessage("يرجى الانتظار، يتم تجهيز الملف.");
 
   try {
@@ -218,46 +298,41 @@ form.addEventListener("submit", async function(event) {
       throw new Error(data.error?.code || "تعذر تجهيز الملف.");
     }
 
-    result.replaceChildren();
-
     if (data.status === "tunnel" || data.status === "redirect") {
       if (!data.url) {
         throw new Error("لم يصل رابط التنزيل.");
       }
-      showMessage("تم تجهيز الملف. اضغط على الرابط أدناه.");
+
       addDownloadLink(data.url, "تحميل الملف الآن");
 
     } else if (data.status === "picker") {
-      showMessage("اختر الملف الذي تريد تنزيله.");
+      const selectedUrl = getSingleDownload(data, mode);
 
-      if (Array.isArray(data.picker)) {
-        data.picker.forEach((item, index) => {
-          if (item.url) {
-            addDownloadLink(item.url, "تنزيل الملف رقم " + (index + 1));
-          }
-        });
+      if (!selectedUrl) {
+        throw new Error("لم يتم العثور على ملف للتنزيل.");
       }
 
-      if (data.audio) {
-        addDownloadLink(data.audio, "تنزيل الصوت");
-      }
+      addDownloadLink(selectedUrl, "تحميل الملف الآن");
 
     } else if (data.status === "local-processing") {
       showMessage(
         "المحرك أعاد معالجة محلية لا يدعمها الموقع حالياً. جرّب رابطاً آخر.",
         "error"
       );
+
     } else {
       throw new Error("نتيجة غير معروفة من محرك التنزيل.");
     }
 
   } catch (error) {
     console.error(error);
+
     showMessage(
       "تعذر التنزيل: " +
       (error.message || "تحقق من اتصال المحرك وحاول مرة أخرى."),
       "error"
     );
+
   } finally {
     downloadBtn.disabled = false;
     downloadBtn.textContent = "تنزيل الآن";
