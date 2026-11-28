@@ -208,13 +208,11 @@ ASHRAF DOWNLOADER
 </footer>
 
 <script>
-// رابط محرك التنزيل الجديد
 const API_URL = "https://ashraf.prod.page/";
 
 const form = document.getElementById("form");
 const urlInput = document.getElementById("url");
 const modeInput = document.getElementById("mode");
-const qualityInput = document.getElementById("quality");
 const result = document.getElementById("result");
 const downloadBtn = document.getElementById("downloadBtn");
 
@@ -248,7 +246,6 @@ form.addEventListener("submit", async function(event) {
 
   const videoUrl = urlInput.value.trim();
   const mode = modeInput.value;
-  const quality = qualityInput.value;
 
   try {
     const parsedUrl = new URL(videoUrl);
@@ -274,14 +271,7 @@ form.addEventListener("submit", async function(event) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        url: videoUrl,
-        downloadMode: mode,
-        videoQuality: quality,
-        audioFormat: "mp3",
-        audioBitrate: "320",
-        filenameStyle: "pretty",
-        alwaysProxy: true,
-        tiktokFullAudio: mode === "audio"
+        url: videoUrl
       })
     });
 
@@ -303,7 +293,6 @@ form.addEventListener("submit", async function(event) {
       }
 
       showMessage("تم تجهيز الملف. اضغط على الرابط أدناه.");
-
       addDownloadLink(data.url, "تحميل الملف الآن");
 
     } else if (data.status === "picker") {
@@ -333,12 +322,10 @@ form.addEventListener("submit", async function(event) {
       );
 
     } else {
-
       throw new Error("نتيجة غير معروفة من محرك التنزيل.");
     }
 
   } catch (error) {
-
     console.error(error);
 
     showMessage(
@@ -348,10 +335,8 @@ form.addEventListener("submit", async function(event) {
     );
 
   } finally {
-
     downloadBtn.disabled = false;
     downloadBtn.textContent = "تنزيل الآن";
-
   }
 });
 </script>
