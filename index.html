@@ -208,7 +208,8 @@ ASHRAF DOWNLOADER
 </footer>
 
 <script>
-const API_URL = "https://cobalt-ggb1owfa.back4.app/";
+// رابط محرك التنزيل الجديد
+const API_URL = "https://ashraf.prod.page/";
 
 const form = document.getElementById("form");
 const urlInput = document.getElementById("url");
@@ -327,7 +328,7 @@ form.addEventListener("submit", async function(event) {
     } else if (data.status === "local-processing") {
 
       showMessage(
-        "المحرك أعاد معالجة محلية لا يدعمها الموقع حالياً. جرّب رابطاً آخر أو أخبرني بالنتيجة.",
+        "المحرك أعاد معالجة محلية لا يدعمها الموقع حالياً. جرّب رابطاً آخر.",
         "error"
       );
 
