@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,9 +8,7 @@
 <title>أشرف داونلودر - تنزيل الفيديوهات والموسيقى</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -47,7 +46,7 @@ main {
   background: white;
   border-radius: 18px;
   padding: 25px 18px;
-  box-shadow: 0 5px 25px rgba(20, 50, 90, 0.07);
+  box-shadow: 0 5px 25px rgba(20,50,90,.07);
 }
 
 h1 {
@@ -92,8 +91,7 @@ button {
 }
 
 button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  opacity: .6;
 }
 
 #result {
@@ -154,51 +152,59 @@ footer {
 </header>
 
 <main>
-  <div class="card">
+<div class="card">
 
-    <h1>حمّل الفيديو أو الموسيقى</h1>
+<h1>حمّل الفيديو أو الموسيقى</h1>
 
-    <div class="description">
-      ضع رابط الفيديو في الأسفل، واختر نوع التنزيل،
-      ثم اضغط على زر التنزيل.
-    </div>
+<div class="description">
+ضع رابط الفيديو في الأسفل، واختر نوع التنزيل والدقة،
+ثم اضغط على زر التنزيل.
+</div>
 
-    <form id="form">
+<form id="form">
 
-      <input
-        type="url"
-        id="url"
-        placeholder="ضع رابط الفيديو هنا..."
-        required
-      >
+<input
+  type="url"
+  id="url"
+  placeholder="ضع رابط الفيديو هنا..."
+  required
+>
 
-      <select id="mode">
-        <option value="auto">فيديو مع الصوت</option>
-        <option value="audio">صوت فقط MP3</option>
-      </select>
+<select id="mode">
+  <option value="auto">فيديو مع الصوت</option>
+  <option value="audio">صوت فقط MP3</option>
+</select>
 
-      <button type="submit" id="downloadBtn">
-        تنزيل الآن
-      </button>
+<select id="quality">
+  <option value="1080">1080p - Full HD</option>
+  <option value="720">720p - HD</option>
+  <option value="480">480p</option>
+  <option value="360">360p</option>
+  <option value="max">أعلى دقة متاحة - Max</option>
+</select>
 
-    </form>
+<button type="submit" id="downloadBtn">
+تنزيل الآن
+</button>
 
-    <div id="result"></div>
+</form>
 
-    <div class="platforms">
-      المواقع المدعومة تعتمد على خدمة Cobalt، ومنها:
-      <br>
-      YouTube - TikTok - Instagram - Facebook
-      <br>
-      X - Reddit - Pinterest - وغيرها
-    </div>
+<div id="result"></div>
 
-  </div>
+<div class="platforms">
+المواقع المدعومة تعتمد على خدمة Cobalt، ومنها:
+<br>
+YouTube - TikTok - Instagram - Facebook
+<br>
+X - Reddit - Pinterest - وغيرها
+</div>
+
+</div>
 </main>
 
 <footer>
-  جميع الحقوق محفوظة © <span id="year"></span>
-  ASHRAF DOWNLOADER
+جميع الحقوق محفوظة © <span id="year"></span>
+ASHRAF DOWNLOADER
 </footer>
 
 <script>
@@ -207,6 +213,7 @@ const API_URL = "https://cobalt-ggb1owfa.back4.app/";
 const form = document.getElementById("form");
 const urlInput = document.getElementById("url");
 const modeInput = document.getElementById("mode");
+const qualityInput = document.getElementById("quality");
 const result = document.getElementById("result");
 const downloadBtn = document.getElementById("downloadBtn");
 
@@ -239,17 +246,14 @@ form.addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const videoUrl = urlInput.value.trim();
-
-  if (!videoUrl) {
-    showMessage("يرجى وضع رابط الفيديو أولاً.", "error");
-    return;
-  }
+  const mode = modeInput.value;
+  const quality = qualityInput.value;
 
   try {
     const parsedUrl = new URL(videoUrl);
 
     if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-      throw new Error("رابط غير صالح");
+      throw new Error();
     }
   } catch {
     showMessage("الرابط غير صحيح. تأكد من نسخه بشكل كامل.", "error");
@@ -258,7 +262,8 @@ form.addEventListener("submit", async function(event) {
 
   downloadBtn.disabled = true;
   downloadBtn.textContent = "جارٍ تجهيز التنزيل...";
-  showMessage("يرجى الانتظار، يتم الاتصال بمحرك التنزيل.");
+
+  showMessage("يرجى الانتظار، يتم تجهيز الملف.");
 
   try {
     const response = await fetch(API_URL, {
@@ -269,24 +274,21 @@ form.addEventListener("submit", async function(event) {
       },
       body: JSON.stringify({
         url: videoUrl,
-        downloadMode: modeInput.value,
-        videoQuality: "1080",
+        downloadMode: mode,
+        videoQuality: quality,
         audioFormat: "mp3",
-        filenameStyle: "pretty"
+        audioBitrate: "320",
+        filenameStyle: "pretty",
+        alwaysProxy: true,
+        tiktokFullAudio: mode === "audio"
       })
     });
 
-    let data;
+    const data = await response.json();
 
-    try {
-      data = await response.json();
-    } catch {
-      throw new Error("استجابة محرك التنزيل غير مفهومة.");
-    }
-
-    if (!response.ok) {
+    if (!response.ok || data.status === "error") {
       throw new Error(
-        data?.error?.code || "تعذر تنفيذ طلب التنزيل."
+        data.error?.code || "تعذر تجهيز الملف."
       );
     }
 
@@ -307,45 +309,42 @@ form.addEventListener("submit", async function(event) {
 
       showMessage("اختر الملف الذي تريد تنزيله.");
 
-      if (!Array.isArray(data.picker) || data.picker.length === 0) {
-        throw new Error("لم يتم العثور على ملفات.");
+      if (Array.isArray(data.picker)) {
+        data.picker.forEach((item, index) => {
+          if (item.url) {
+            addDownloadLink(
+              item.url,
+              "تنزيل الملف رقم " + (index + 1)
+            );
+          }
+        });
       }
 
-      data.picker.forEach((item, index) => {
-        if (item.url) {
-          addDownloadLink(
-            item.url,
-            "تنزيل الملف رقم " + (index + 1)
-          );
-        }
-      });
+      if (data.audio) {
+        addDownloadLink(data.audio, "تنزيل الصوت");
+      }
 
-    } else if (data.status === "error") {
+    } else if (data.status === "local-processing") {
 
-      throw new Error(
-        data.error?.code || "حدث خطأ أثناء معالجة الرابط."
+      showMessage(
+        "المحرك أعاد معالجة محلية لا يدعمها الموقع حالياً. جرّب رابطاً آخر أو أخبرني بالنتيجة.",
+        "error"
       );
 
     } else {
 
-      throw new Error("لم يتم التعرف على نتيجة محرك التنزيل.");
+      throw new Error("نتيجة غير معروفة من محرك التنزيل.");
     }
 
   } catch (error) {
 
     console.error(error);
 
-    if (error instanceof TypeError) {
-      showMessage(
-        "تعذر الاتصال بمحرك التنزيل. قد يكون الرابط المؤقت متوقفاً أو إعدادات الاتصال تمنع الطلب. حاول مرة أخرى لاحقاً.",
-        "error"
-      );
-    } else {
-      showMessage(
-        "تعذر التنزيل: " + error.message,
-        "error"
-      );
-    }
+    showMessage(
+      "تعذر التنزيل: " +
+      (error.message || "تحقق من اتصال المحرك وحاول مرة أخرى."),
+      "error"
+    );
 
   } finally {
 
