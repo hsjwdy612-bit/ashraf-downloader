@@ -125,6 +125,7 @@ button:disabled {
   color: #b42318;
   padding: 13px;
   border-radius: 10px;
+  white-space: pre-wrap;
 }
 
 .platforms {
@@ -283,14 +284,23 @@ form.addEventListener("submit", async function(event) {
       requestBody.videoQuality = quality;
     }
 
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(requestBody)
-    });
+    let response;
+
+    try {
+      response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(requestBody)
+      });
+    } catch (networkError) {
+      throw new Error(
+        "فشل الاتصال بمحرك التنزيل. تحقق من الإنترنت أو اتصال السيرفر. التفاصيل: " +
+        (networkError.message || "خطأ اتصال غير معروف")
+      );
+    }
 
     const responseText = await response.text();
 
@@ -301,15 +311,29 @@ form.addEventListener("submit", async function(event) {
     } catch {
       throw new Error(
         "استجابة المحرك غير مفهومة. رمز HTTP: " +
-        response.status
+        response.status +
+        ". تفاصيل الاستجابة: " +
+        responseText.slice(0, 300)
       );
     }
 
     if (data.status === "error" || !response.ok) {
+
       const code =
         data.error?.code || "HTTP_" + response.status;
 
-      throw new Error("رمز الخطأ: " + code);
+      const detail =
+        data.error?.message ||
+        data.error?.context ||
+        "";
+
+      throw new Error(
+        "رمز الخطأ: " + code +
+        "\nرمز HTTP: " + response.status +
+        (typeof detail === "string" && detail
+          ? "\nتفاصيل الخطأ: " + detail
+          : "")
+      );
     }
 
     result.replaceChildren();
@@ -319,7 +343,7 @@ form.addEventListener("submit", async function(event) {
       data.status === "redirect"
     ) {
       if (!data.url) {
-        throw new Error("لم يصل رابط التنزيل.");
+        throw new Error("لم يصل رابط التنزيل من المحرك.");
       }
 
       showMessage("تم تجهيز الملف بنجاح. اضغط للتنزيل.");
@@ -371,7 +395,7 @@ form.addEventListener("submit", async function(event) {
     console.error("Download error:", error);
 
     showMessage(
-      "تعذر التنزيل: " +
+      "تعذر التنزيل:\n" +
       (error.message || "تحقق من الاتصال وحاول مرة أخرى."),
       "error"
     );
