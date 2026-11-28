@@ -6,46 +6,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffffff">
 <title>أشرف داونلودر - تنزيل الفيديوهات والموسيقى</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f4f7fb;
   color: #172033;
 }
+
 header {
   background: white;
   padding: 22px 15px;
   text-align: center;
   border-bottom: 1px solid #e5eaf2;
 }
+
 .logo {
   font-size: 27px;
   font-weight: bold;
   color: #1769e0;
 }
+
 header p {
   color: #667085;
   margin: 9px 0 0;
   font-size: 14px;
 }
+
 main {
   width: 92%;
   max-width: 600px;
   margin: 35px auto;
 }
+
 .card {
   background: white;
   border-radius: 18px;
   padding: 25px 18px;
   box-shadow: 0 5px 25px rgba(20,50,90,.07);
 }
+
 h1 {
   text-align: center;
   font-size: 23px;
   margin: 5px 0 12px;
 }
+
 .description {
   text-align: center;
   color: #697586;
@@ -53,6 +62,7 @@ h1 {
   font-size: 14px;
   margin-bottom: 25px;
 }
+
 input, select {
   width: 100%;
   padding: 15px;
@@ -63,7 +73,11 @@ input, select {
   margin-bottom: 13px;
   background: white;
 }
-input:focus, select:focus { border-color: #1769e0; }
+
+input:focus, select:focus {
+  border-color: #1769e0;
+}
+
 button {
   width: 100%;
   border: 0;
@@ -75,12 +89,17 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
-button:disabled { opacity: .6; }
+
+button:disabled {
+  opacity: .6;
+}
+
 #result {
   margin-top: 20px;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
+
 .message {
   background: #f0f5ff;
   border-radius: 10px;
@@ -88,6 +107,7 @@ button:disabled { opacity: .6; }
   color: #24549b;
   text-align: center;
 }
+
 .download-link {
   display: block;
   text-align: center;
@@ -99,12 +119,14 @@ button:disabled { opacity: .6; }
   margin-top: 12px;
   font-weight: bold;
 }
+
 .error {
   background: #fff0f0;
   color: #b42318;
   padding: 13px;
   border-radius: 10px;
 }
+
 .platforms {
   margin-top: 25px;
   text-align: center;
@@ -112,6 +134,7 @@ button:disabled { opacity: .6; }
   font-size: 13px;
   line-height: 2;
 }
+
 footer {
   text-align: center;
   color: #8792a2;
@@ -120,6 +143,7 @@ footer {
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -129,6 +153,7 @@ footer {
 
 <main>
 <div class="card">
+
 <h1>حمّل الفيديو أو الموسيقى</h1>
 
 <div class="description">
@@ -137,8 +162,13 @@ footer {
 </div>
 
 <form id="form">
-<input type="url" id="url"
-placeholder="ضع رابط الفيديو هنا..." required>
+
+<input
+  type="url"
+  id="url"
+  placeholder="ضع رابط الفيديو هنا..."
+  required
+>
 
 <select id="mode">
   <option value="auto">فيديو مع الصوت</option>
@@ -153,7 +183,10 @@ placeholder="ضع رابط الفيديو هنا..." required>
   <option value="max">أعلى دقة متاحة - Max</option>
 </select>
 
-<button type="submit" id="downloadBtn">تنزيل الآن</button>
+<button type="submit" id="downloadBtn">
+تنزيل الآن
+</button>
+
 </form>
 
 <div id="result"></div>
@@ -165,6 +198,7 @@ YouTube - TikTok - Instagram - Facebook
 <br>
 X - Reddit - Pinterest - وغيرها
 </div>
+
 </div>
 </main>
 
@@ -188,19 +222,23 @@ document.getElementById("year").textContent =
 
 function showMessage(message, type = "message") {
   result.replaceChildren();
+
   const box = document.createElement("div");
   box.className = type;
   box.textContent = message;
+
   result.appendChild(box);
 }
 
 function addDownloadLink(url, text) {
   const link = document.createElement("a");
+
   link.className = "download-link";
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   link.textContent = text;
+
   result.appendChild(link);
 }
 
@@ -213,23 +251,29 @@ form.addEventListener("submit", async function(event) {
 
   try {
     const parsedUrl = new URL(videoUrl);
+
     if (!["http:", "https:"].includes(parsedUrl.protocol)) {
       throw new Error("الرابط غير صحيح.");
     }
   } catch {
-    showMessage("الرابط غير صحيح. تأكد من نسخه بشكل كامل.", "error");
+    showMessage(
+      "الرابط غير صحيح. تأكد من نسخه بشكل كامل.",
+      "error"
+    );
     return;
   }
 
   downloadBtn.disabled = true;
   downloadBtn.textContent = "جارٍ تجهيز التنزيل...";
+
   showMessage("يرجى الانتظار، يتم تجهيز الملف.");
 
   try {
     const requestBody = {
       url: videoUrl,
       downloadMode: mode,
-      filenameStyle: "pretty"
+      filenameStyle: "pretty",
+      localProcessing: "disabled"
     };
 
     if (mode === "audio") {
@@ -249,26 +293,31 @@ form.addEventListener("submit", async function(event) {
     });
 
     const responseText = await response.text();
+
     let data;
 
     try {
       data = JSON.parse(responseText);
     } catch {
       throw new Error(
-        "استجابة المحرك غير مفهومة. رمز HTTP: " + response.status
+        "استجابة المحرك غير مفهومة. رمز HTTP: " +
+        response.status
       );
     }
 
-    if (!response.ok || data.status === "error") {
-      const code = data.error?.code || "HTTP_" + response.status;
+    if (data.status === "error" || !response.ok) {
+      const code =
+        data.error?.code || "HTTP_" + response.status;
+
       throw new Error("رمز الخطأ: " + code);
     }
 
     result.replaceChildren();
 
-    if (data.status === "tunnel" ||
-        data.status === "redirect") {
-
+    if (
+      data.status === "tunnel" ||
+      data.status === "redirect"
+    ) {
       if (!data.url) {
         throw new Error("لم يصل رابط التنزيل.");
       }
@@ -277,7 +326,9 @@ form.addEventListener("submit", async function(event) {
 
       addDownloadLink(
         data.url,
-        mode === "audio" ? "تحميل الصوت MP3" : "تحميل الفيديو الآن"
+        mode === "audio"
+          ? "تحميل الصوت MP3"
+          : "تحميل الفيديو الآن"
       );
 
     } else if (data.status === "picker") {
@@ -304,25 +355,34 @@ form.addEventListener("submit", async function(event) {
       throw new Error(
         "المحرك طلب معالجة محلية من نوع: " +
         (data.type || "غير معروف") +
-        ". هذه النسخة لا تنفذ المعالجة المحلية بعد."
+        ". يحتاج السيرفر إلى فحص إعدادات المعالجة."
       );
 
     } else {
-      throw new Error("حالة غير معروفة من محرك التنزيل.");
+
+      throw new Error(
+        "حالة غير معروفة من محرك التنزيل: " +
+        (data.status || "غير معروف")
+      );
     }
 
   } catch (error) {
+
     console.error("Download error:", error);
+
     showMessage(
       "تعذر التنزيل: " +
       (error.message || "تحقق من الاتصال وحاول مرة أخرى."),
       "error"
     );
+
   } finally {
+
     downloadBtn.disabled = false;
     downloadBtn.textContent = "تنزيل الآن";
   }
 });
 </script>
+
 </body>
 </html>
