@@ -6,55 +6,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffffff">
 <title>أشرف داونلودر - تنزيل الفيديوهات والموسيقى</title>
-
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f4f7fb;
   color: #172033;
 }
-
 header {
   background: white;
   padding: 22px 15px;
   text-align: center;
   border-bottom: 1px solid #e5eaf2;
 }
-
-.logo {
-  font-size: 27px;
-  font-weight: bold;
-  color: #1769e0;
-}
-
-header p {
-  color: #667085;
-  margin: 9px 0 0;
-  font-size: 14px;
-}
-
-main {
-  width: 92%;
-  max-width: 600px;
-  margin: 35px auto;
-}
-
+.logo { font-size: 27px; font-weight: bold; color: #1769e0; }
+header p { color: #667085; margin: 9px 0 0; font-size: 14px; }
+main { width: 92%; max-width: 600px; margin: 35px auto; }
 .card {
   background: white;
   border-radius: 18px;
   padding: 25px 18px;
   box-shadow: 0 5px 25px rgba(20,50,90,.07);
 }
-
-h1 {
-  text-align: center;
-  font-size: 23px;
-  margin: 5px 0 12px;
-}
-
+h1 { text-align: center; font-size: 23px; margin: 5px 0 12px; }
 .description {
   text-align: center;
   color: #697586;
@@ -62,7 +37,6 @@ h1 {
   font-size: 14px;
   margin-bottom: 25px;
 }
-
 input, select {
   width: 100%;
   padding: 15px;
@@ -73,11 +47,7 @@ input, select {
   margin-bottom: 13px;
   background: white;
 }
-
-input:focus, select:focus {
-  border-color: #1769e0;
-}
-
+input:focus, select:focus { border-color: #1769e0; }
 button {
   width: 100%;
   border: 0;
@@ -89,17 +59,8 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
-
-button:disabled {
-  opacity: .6;
-}
-
-#result {
-  margin-top: 20px;
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-}
-
+button:disabled { opacity: .6; }
+#result { margin-top: 20px; line-height: 1.8; overflow-wrap: anywhere; }
 .message {
   background: #f0f5ff;
   border-radius: 10px;
@@ -107,7 +68,6 @@ button:disabled {
   color: #24549b;
   text-align: center;
 }
-
 .download-link {
   display: block;
   text-align: center;
@@ -119,15 +79,12 @@ button:disabled {
   margin-top: 12px;
   font-weight: bold;
 }
-
 .error {
   background: #fff0f0;
   color: #b42318;
   padding: 13px;
   border-radius: 10px;
-  white-space: pre-wrap;
 }
-
 .platforms {
   margin-top: 25px;
   text-align: center;
@@ -135,7 +92,6 @@ button:disabled {
   font-size: 13px;
   line-height: 2;
 }
-
 footer {
   text-align: center;
   color: #8792a2;
@@ -144,38 +100,24 @@ footer {
 }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="logo">ASHRAF DOWNLOADER</div>
   <p>موقع أشرف لتنزيل الفيديوهات والموسيقى</p>
 </header>
-
 <main>
 <div class="card">
-
 <h1>حمّل الفيديو أو الموسيقى</h1>
-
 <div class="description">
 ضع رابط الفيديو في الأسفل، واختر نوع التنزيل والدقة،
 ثم اضغط على زر التنزيل.
 </div>
-
 <form id="form">
-
-<input
-  type="url"
-  id="url"
-  placeholder="ضع رابط الفيديو هنا..."
-  required
->
-
+<input type="url" id="url" placeholder="ضع رابط الفيديو هنا..." required>
 <select id="mode">
   <option value="auto">فيديو مع الصوت</option>
   <option value="audio">صوت فقط MP3</option>
 </select>
-
 <select id="quality">
   <option value="1080">1080p - Full HD</option>
   <option value="720">720p - HD</option>
@@ -183,15 +125,9 @@ footer {
   <option value="360">360p</option>
   <option value="max">أعلى دقة متاحة - Max</option>
 </select>
-
-<button type="submit" id="downloadBtn">
-تنزيل الآن
-</button>
-
+<button type="submit" id="downloadBtn">تنزيل الآن</button>
 </form>
-
 <div id="result"></div>
-
 <div class="platforms">
 المواقع المدعومة تعتمد على خدمة Cobalt، ومنها:
 <br>
@@ -199,15 +135,12 @@ YouTube - TikTok - Instagram - Facebook
 <br>
 X - Reddit - Pinterest - وغيرها
 </div>
-
 </div>
 </main>
-
 <footer>
 جميع الحقوق محفوظة © <span id="year"></span>
 ASHRAF DOWNLOADER
 </footer>
-
 <script>
 const API_URL = "https://ashraf.prod.page/";
 
@@ -223,23 +156,19 @@ document.getElementById("year").textContent =
 
 function showMessage(message, type = "message") {
   result.replaceChildren();
-
   const box = document.createElement("div");
   box.className = type;
   box.textContent = message;
-
   result.appendChild(box);
 }
 
 function addDownloadLink(url, text) {
   const link = document.createElement("a");
-
   link.className = "download-link";
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   link.textContent = text;
-
   result.appendChild(link);
 }
 
@@ -252,120 +181,59 @@ form.addEventListener("submit", async function(event) {
 
   try {
     const parsedUrl = new URL(videoUrl);
-
     if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-      throw new Error("الرابط غير صحيح.");
+      throw new Error();
     }
   } catch {
-    showMessage(
-      "الرابط غير صحيح. تأكد من نسخه بشكل كامل.",
-      "error"
-    );
+    showMessage("الرابط غير صحيح. تأكد من نسخه بشكل كامل.", "error");
     return;
   }
 
   downloadBtn.disabled = true;
   downloadBtn.textContent = "جارٍ تجهيز التنزيل...";
-
   showMessage("يرجى الانتظار، يتم تجهيز الملف.");
 
   try {
-    const requestBody = {
-      url: videoUrl,
-      downloadMode: mode,
-      filenameStyle: "pretty",
-      localProcessing: "disabled"
-    };
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        url: videoUrl,
+        downloadMode: mode,
+        videoQuality: quality,
+        audioFormat: "mp3",
+        audioBitrate: "320",
+        filenameStyle: "pretty",
+        alwaysProxy: true,
+        tiktokFullAudio: mode === "audio"
+      })
+    });
 
-    if (mode === "audio") {
-      requestBody.audioFormat = "mp3";
-      requestBody.audioBitrate = "320";
-    } else {
-      requestBody.videoQuality = quality;
-    }
+    const data = await response.json();
 
-    let response;
-
-    try {
-      response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(requestBody)
-      });
-    } catch (networkError) {
-      throw new Error(
-        "فشل الاتصال بمحرك التنزيل. تحقق من الإنترنت أو اتصال السيرفر. التفاصيل: " +
-        (networkError.message || "خطأ اتصال غير معروف")
-      );
-    }
-
-    const responseText = await response.text();
-
-    let data;
-
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error(
-        "استجابة المحرك غير مفهومة. رمز HTTP: " +
-        response.status +
-        ". تفاصيل الاستجابة: " +
-        responseText.slice(0, 300)
-      );
-    }
-
-    if (data.status === "error" || !response.ok) {
-
-      const code =
-        data.error?.code || "HTTP_" + response.status;
-
-      const detail =
-        data.error?.message ||
-        data.error?.context ||
-        "";
-
-      throw new Error(
-        "رمز الخطأ: " + code +
-        "\nرمز HTTP: " + response.status +
-        (typeof detail === "string" && detail
-          ? "\nتفاصيل الخطأ: " + detail
-          : "")
-      );
+    if (!response.ok || data.status === "error") {
+      throw new Error(data.error?.code || "تعذر تجهيز الملف.");
     }
 
     result.replaceChildren();
 
-    if (
-      data.status === "tunnel" ||
-      data.status === "redirect"
-    ) {
+    if (data.status === "tunnel" || data.status === "redirect") {
       if (!data.url) {
-        throw new Error("لم يصل رابط التنزيل من المحرك.");
+        throw new Error("لم يصل رابط التنزيل.");
       }
-
-      showMessage("تم تجهيز الملف بنجاح. اضغط للتنزيل.");
-
-      addDownloadLink(
-        data.url,
-        mode === "audio"
-          ? "تحميل الصوت MP3"
-          : "تحميل الفيديو الآن"
-      );
+      showMessage("تم تجهيز الملف. اضغط على الرابط أدناه.");
+      addDownloadLink(data.url, "تحميل الملف الآن");
 
     } else if (data.status === "picker") {
-
       showMessage("اختر الملف الذي تريد تنزيله.");
 
       if (Array.isArray(data.picker)) {
         data.picker.forEach((item, index) => {
           if (item.url) {
-            addDownloadLink(
-              item.url,
-              "تنزيل الملف رقم " + (index + 1)
-            );
+            addDownloadLink(item.url, "تنزيل الملف رقم " + (index + 1));
           }
         });
       }
@@ -375,38 +243,26 @@ form.addEventListener("submit", async function(event) {
       }
 
     } else if (data.status === "local-processing") {
-
-      throw new Error(
-        "المحرك طلب معالجة محلية من نوع: " +
-        (data.type || "غير معروف") +
-        ". يحتاج السيرفر إلى فحص إعدادات المعالجة."
+      showMessage(
+        "المحرك أعاد معالجة محلية لا يدعمها الموقع حالياً. جرّب رابطاً آخر.",
+        "error"
       );
-
     } else {
-
-      throw new Error(
-        "حالة غير معروفة من محرك التنزيل: " +
-        (data.status || "غير معروف")
-      );
+      throw new Error("نتيجة غير معروفة من محرك التنزيل.");
     }
 
   } catch (error) {
-
-    console.error("Download error:", error);
-
+    console.error(error);
     showMessage(
-      "تعذر التنزيل:\n" +
-      (error.message || "تحقق من الاتصال وحاول مرة أخرى."),
+      "تعذر التنزيل: " +
+      (error.message || "تحقق من اتصال المحرك وحاول مرة أخرى."),
       "error"
     );
-
   } finally {
-
     downloadBtn.disabled = false;
     downloadBtn.textContent = "تنزيل الآن";
   }
 });
 </script>
-
 </body>
 </html>
